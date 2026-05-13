@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NetOpt — Network Optimisation Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600;700&family=Barlow+Condensed:wght@700;900&display=swap" rel="stylesheet"/>
+<style>
+/* ── CSS VARIABLES ───────────────────────── */
+:root {
+  --bg:       #080c10;
+  --surface:  #0d1520;
+  --border:   #1a2d44;
+  --accent:   #00e5ff;
+  --green:    #39ff14;
+  --orange:   #ff6b35;
+  --red:      #ff2d55;
+  --yellow:   #ffd60a;
+  --dim:      #4a6080;
+  --text:     #c8d8e8;
+  --text2:    #7a9ab8;
+  --mono:     'Share Tech Mono', monospace;
+  --sans:     'Barlow', sans-serif;
+  --cond:     'Barlow Condensed', sans-serif;
+  --r:        6px;
+}
+
+/* ── RESET & BASE ───────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* subtle grid texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── HEADER ─────────────────────────────── */
+header {
+  position: relative; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 28px;
+  background: linear-gradient(90deg, #0a1628 0%, #0d1f35 100%);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 20px rgba(0,229,255,.08);
+}
+.logo {
+  font-family: var(--cond);
+  font-size: 1.8rem; font-weight: 900;
+  letter-spacing: .06em;
+  color: var(--accent);
+  text-shadow: 0 0 18px rgba(0,229,255,.5);
+}
+.logo span { color: var(--green); }
+.header-badge {
+  font-family: var(--mono);
+  font-size: .7rem; color: var(--dim);
+  border: 1px solid var(--border);
+  padding: 4px 10px; border-radius: 20px;
+}
+
+/* ── LAYOUT ─────────────────────────────── */
+.app {
+  position: relative; z-index: 1;
+  display: grid;
+  grid-template-columns: 300px 1fr 320px;
+  grid-template-rows: auto 1fr;
+  height: calc(100vh - 55px);
+  gap: 0;
+}
+
+/* ── PANELS ─────────────────────────────── */
+.panel {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.panel:last-child { border-right: none; border-left: 1px solid var(--border); }
+.panel-title {
+  font-family: var(--cond); font-size: 1rem; font-weight: 700;
+  color: var(--accent); letter-spacing: .1em; text-transform: uppercase;
+  padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+
+/* ── CANVAS AREA ────────────────────────── */
+.canvas-wrap {
+  position: relative; background: var(--bg);
+  display: flex; flex-direction: column;
+}
+#graph-canvas {
+  width: 100%; flex: 1;
+  cursor: crosshair;
+  display: block;
+}
+.canvas-toolbar {
+  display: flex; gap: 8px; padding: 10px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap; align-items: center;
+}
+.canvas-status {
+  margin-left: auto;
+  font-family: var(--mono); font-size: .72rem; color: var(--dim);
+}
+
+/* ── BUTTONS ────────────────────────────── */
+.btn {
+  font-family: var(--mono); font-size: .75rem;
+  padding: 7px 14px; border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: transparent; color: var(--text);
+  cursor: pointer; transition: all .15s;
+  letter-spacing: .05em;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary {
+  background: var(--accent); color: #000; border-color: var(--accent);
+  font-weight: 600;
+}
+.btn.primary:hover { background: #33eeff; }
+.btn.success { border-color: var(--green); color: var(--green); }
+.btn.success:hover { background: rgba(57,255,20,.12); }
+.btn.danger { border-color: var(--red); color: var(--red); }
+.btn.danger:hover { background: rgba(255,45,85,.12); }
+.btn.warn { border-color: var(--orange); color: var(--orange); }
+.btn.warn:hover { background: rgba(255,107,53,.12); }
+.btn.sm { padding: 4px 10px; font-size: .68rem; }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+
+/* ── FORM ELEMENTS ──────────────────────── */
+label {
+  font-size: .72rem; color: var(--text2);
+  text-transform: uppercase; letter-spacing: .08em;
+  display: block; margin-bottom: 4px;
+}
+input[type=range] {
+  width: 100%; accent-color: var(--accent);
+}
+input[type=number], select {
+  width: 100%;
+  background: var(--bg); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--r);
+  padding: 6px 10px; font-family: var(--mono); font-size: .8rem;
+}
+input[type=number]:focus, select:focus {
+  outline: none; border-color: var(--accent);
+}
+.field { display: flex; flex-direction: column; gap: 4px; }
+
+/* ── CARD ───────────────────────────────── */
+.card {
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 14px;
+}
+.card-title {
+  font-family: var(--cond); font-weight: 700;
+  color: var(--text2); font-size: .85rem;
+  text-transform: uppercase; letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+
+/* ── TABS ───────────────────────────────── */
+.tabs { display: flex; gap: 2px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab {
+  font-family: var(--mono); font-size: .7rem;
+  padding: 6px 14px; border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent; color: var(--dim);
+  cursor: pointer; transition: all .15s;
+}
+.tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,229,255,.08); }
+
+/* ── STEPS LIST ─────────────────────────── */
+.steps-list {
+  display: flex; flex-direction: column; gap: 6px;
+  max-height: 340px; overflow-y: auto;
+}
+.step-item {
+  padding: 8px 12px;
+  border-radius: var(--r);
+  border-left: 3px solid transparent;
+  background: rgba(255,255,255,.02);
+  font-family: var(--mono); font-size: .72rem;
+  line-height: 1.5;
+  opacity: 0; transform: translateX(-8px);
+  animation: slideIn .25s forwards;
+}
+.step-item.accepted { border-color: var(--green); }
+.step-item.skipped  { border-color: var(--dim); color: var(--dim); }
+.step-item.start    { border-color: var(--accent); }
+@keyframes slideIn {
+  to { opacity: 1; transform: translateX(0); }
+}
+.step-num {
+  font-size: .65rem; color: var(--accent);
+  display: inline-block; width: 24px;
+}
+.step-note { color: var(--text2); margin-top: 2px; font-size: .68rem; }
+
+/* ── COMPLEXITY BADGE ───────────────────── */
+.complexity-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cx-box {
+  background: rgba(0,229,255,.04);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 10px 12px;
+}
+.cx-label { font-size: .65rem; color: var(--dim); text-transform: uppercase; letter-spacing: .1em; }
+.cx-value {
+  font-family: var(--mono); font-size: .88rem;
+  color: var(--accent); margin-top: 4px;
+}
+.cx-wide { grid-column: span 2; }
+
+/* ── STAT ROW ───────────────────────────── */
+.stat-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,.04);
+  font-size: .78rem;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-val { font-family: var(--mono); color: var(--accent); }
+
+/* ── REROUTE SECTION ────────────────────── */
+.reroute-panel { display: flex; flex-direction: column; gap: 10px; }
+.failure-badge {
+  background: rgba(255,45,85,.08);
+  border: 1px solid var(--red);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  font-family: var(--mono); font-size: .75rem;
+  color: var(--red);
+}
+.success-badge {
+  background: rgba(57,255,20,.06);
+  border: 1px solid var(--green);
+  border-radius: var(--r);
+  padding: 10px 12px;
+  font-family: var(--mono); font-size: .75rem;
+  color: var(--green);
+}
+.analysis-text {
+  font-size: .75rem; color: var(--text2);
+  line-height: 1.6;
+  background: rgba(255,255,255,.02);
+  border-radius: var(--r); padding: 10px;
+  border: 1px solid var(--border);
+}
+
+/* ── NOTIFICATION ───────────────────────── */
+#notif {
+  position: fixed; top: 70px; right: 20px; z-index: 999;
+  font-family: var(--mono); font-size: .8rem;
+  padding: 10px 18px; border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  opacity: 0; transform: translateY(-8px);
+  transition: all .25s; pointer-events: none;
+}
+#notif.show { opacity: 1; transform: translateY(0); }
+
+/* ── MODE INDICATOR ─────────────────────── */
+.mode-bar {
+  display: flex; gap: 6px; align-items: center;
+  font-family: var(--mono); font-size: .72rem;
+  padding: 5px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.mode-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 1.4s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .3; }
+}
+.mode-label { color: var(--accent); }
+
+/* ── MST RESULT EDGE ────────────────────── */
+.edge-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(57,255,20,.08);
+  border: 1px solid var(--green);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-family: var(--mono); font-size: .72rem;
+  color: var(--green); margin: 3px;
+}
+.edge-tag.fail { background: rgba(255,45,85,.08); border-color: var(--red); color: var(--red); }
+.edge-tag.replace { background: rgba(255,214,10,.08); border-color: var(--yellow); color: var(--yellow); }
+
+/* ── SCROLLBAR ──────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+/* ── TOOLTIP ────────────────────────────── */
+.tooltip {
+  position: fixed; z-index: 1000;
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: var(--r);
+  font-family: var(--mono); font-size: .72rem; color: var(--text);
+  pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 20px rgba(0,0,0,.5);
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">NET<span>OPT</span></div>
+  <div class="header-badge">Union-Find · Kruskal · Prim · Fault Recovery</div>
+</header>
+
+<!-- NOTIFICATION -->
+<div id="notif"></div>
+<div class="tooltip" id="tooltip"></div>
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- ══ LEFT PANEL — CONTROLS ══ -->
+  <aside class="panel">
+    <div class="panel-title">🌐 Network Builder</div>
+
+    <!-- Generate -->
+    <div class="card">
+      <div class="card-title">Auto Generate</div>
+      <div class="field">
+        <label>Nodes: <span id="node-count-label">6</span></label>
+        <input type="range" id="node-count" min="3" max="12" value="6"
+               oninput="document.getElementById('node-count-label').textContent=this.value"/>
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Edge density: <span id="density-label">0.5</span></label>
+        <input type="range" id="density" min="0.3" max="0.9" step="0.1" value="0.5"
+               oninput="document.getElementById('density-label').textContent=this.value"/>
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:12px" onclick="generateGraph()">
+        ⚡ Generate Network
+      </button>
+    </div>
+
+    <!-- Manual Build -->
+    <div class="card">
+      <div class="card-title">Manual Build</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn sm" id="btn-add-node" onclick="setMode('addNode')">＋ Node</button>
+        <button class="btn sm" id="btn-add-edge" onclick="setMode('addEdge')">⟵ Edge</button>
+        <button class="btn sm danger" id="btn-delete" onclick="setMode('delete')">✕ Delete</button>
+        <button class="btn sm" onclick="clearGraph()">⊘ Clear</button>
+      </div>
+      <div style="margin-top:8px;font-size:.72rem;color:var(--dim);" id="mode-hint">
+        Click canvas to add a node
+      </div>
+    </div>
+
+    <!-- Start Node -->
+    <div class="card">
+      <div class="card-title">Prim Start Node</div>
+      <div class="field">
+        <select id="start-node"><option value="0">Node 0</option></select>
+      </div>
+    </div>
+
+    <!-- Run Algorithms -->
+    <div class="card">
+      <div class="card-title">Run Optimisation</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn success" onclick="runAlgo('kruskal')">▶ Kruskal's MST</button>
+        <button class="btn" onclick="runAlgo('prim')">▶ Prim's MST</button>
+        <button class="btn warn" onclick="clearMST()">↺ Clear MST</button>
+      </div>
+    </div>
+
+    <!-- Edge Failure -->
+    <div class="card">
+      <div class="card-title">⚠ Fault Simulation</div>
+      <div style="font-size:.72rem;color:var(--dim);margin-bottom:8px">
+        Click any edge to mark it failed, then reroute.
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn sm danger" id="btn-fail" onclick="setMode('fail')">Select Failure Edge</button>
+        <button class="btn sm warn" onclick="runReroute()">Reroute</button>
+      </div>
+      <div id="fail-info" style="margin-top:8px;font-size:.72rem;color:var(--red);display:none"></div>
+    </div>
+  </aside>
+
+  <!-- ══ CENTRE — CANVAS ══ -->
+  <div class="canvas-wrap">
+    <div class="mode-bar">
+      <div class="mode-dot"></div>
+      <span class="mode-label" id="active-mode">VIEW</span>
+      <span style="color:var(--dim);margin-left:8px" id="graph-stats">Nodes: 0 | Edges: 0</span>
+    </div>
+    <div class="canvas-toolbar">
+      <button class="btn sm" onclick="fitView()">⊞ Fit</button>
+      <button class="btn sm" onclick="toggleLabels()">⊟ Labels</button>
+      <span class="canvas-status" id="canvas-status">Ready</span>
+    </div>
+    <canvas id="graph-canvas"></canvas>
+  </div>
+
+  <!-- ══ RIGHT PANEL — RESULTS ══ -->
+  <aside class="panel">
+    <div class="panel-title">📊 Analysis</div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('steps')">Steps</button>
+      <button class="tab" onclick="showTab('complexity')">Complexity</button>
+      <button class="tab" onclick="showTab('reroute')">Fault Recovery</button>
+    </div>
+
+    <!-- STEPS TAB -->
+    <div id="tab-steps">
+      <div class="card" id="algo-summary" style="display:none">
+        <div class="card-title" id="algo-name">—</div>
+        <div class="stat-row">
+          <span>MST Total Latency</span>
+          <span class="stat-val" id="mst-weight">—</span>
+        </div>
+        <div class="stat-row">
+          <span>MST Edges</span>
+          <span class="stat-val" id="mst-edges">—</span>
+        </div>
+        <div class="stat-row">
+          <span>Comparisons</span>
+          <span class="stat-val" id="mst-comps">—</span>
+        </div>
+        <div class="stat-row">
+          <span>Union Ops</span>
+          <span class="stat-val" id="mst-unions">—</span>
+        </div>
+        <div style="margin-top:10px">
+          <div style="font-size:.68rem;color:var(--dim);margin-bottom:6px">MST EDGES</div>
+          <div id="mst-edge-tags"></div>
+        </div>
+      </div>
+      <div style="font-size:.72rem;color:var(--dim);margin-bottom:6px;font-family:var(--mono)">
+        ALGORITHM STEPS
+      </div>
+      <div class="steps-list" id="steps-list">
+        <div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">
+          Run an algorithm to see steps…
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPLEXITY TAB -->
+    <div id="tab-complexity" style="display:none">
+      <div class="complexity-grid" id="cx-grid">
+        <div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px;grid-column:span 2">
+          Run an algorithm to see complexity analysis…
+        </div>
+      </div>
+    </div>
+
+    <!-- REROUTE TAB -->
+    <div id="tab-reroute" style="display:none">
+      <div class="reroute-panel" id="reroute-result">
+        <div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">
+          Select a failure edge and click Reroute…
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   GRAPH DATA
+══════════════════════════════════════════ */
+let nodes = [];   // {id, x, y, label}
+let edges = [];   // {id, u, v, weight, active}
+let mstEdges = [];      // [{u,v,weight}]
+let failedEdge = null;  // {u, v}
+let rerouteEdge = null; // {u, v, weight}
+
+let mode = 'view';
+let edgeSrc = null;
+let showLabels = true;
+let dragging = null;
+
+let nodeId = 0;
+let edgeId = 0;
+
+/* ══════════════════════════════════════════
+   CANVAS SETUP
+══════════════════════════════════════════ */
+const cvs = document.getElementById('graph-canvas');
+const ctx = cvs.getContext('2d');
+
+function resize() {
+  const rect = cvs.parentElement.getBoundingClientRect();
+  cvs.width = rect.width;
+  cvs.height = rect.height - 70; // toolbar + modebar
+  draw();
+}
+window.addEventListener('resize', resize);
+
+/* ══════════════════════════════════════════
+   DRAW
+══════════════════════════════════════════ */
+function draw() {
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background subtle dots
+  ctx.fillStyle = 'rgba(0,229,255,0.04)';
+  for (let x = 20; x < W; x += 60)
+    for (let y = 20; y < H; y += 60)
+      ctx.fillRect(x, y, 1, 1);
+
+  // Draw edges
+  edges.forEach(e => {
+    if (!e.active && !isFailedEdge(e)) return;
+    const nu = nodes.find(n => n.id === e.u);
+    const nv = nodes.find(n => n.id === e.v);
+    if (!nu || !nv) return;
+
+    const isMST    = mstEdges.some(m => sameEdge(m, e));
+    const isFailed = isFailedEdge(e);
+    const isReroute = rerouteEdge && sameEdge(rerouteEdge, e);
+
+    ctx.beginPath();
+    ctx.moveTo(nu.x, nu.y);
+    ctx.lineTo(nv.x, nv.y);
+
+    if (isFailed) {
+      ctx.strokeStyle = '#ff2d55';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([6, 4]);
+    } else if (isReroute) {
+      ctx.strokeStyle = '#ffd60a';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([]);
+    } else if (isMST) {
+      ctx.strokeStyle = '#39ff14';
+      ctx.lineWidth = 2.8;
+      ctx.setLineDash([]);
+    } else {
+      ctx.strokeStyle = 'rgba(74,96,128,0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([]);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Glow for MST
+    if (isMST && !isFailed) {
+      ctx.beginPath();
+      ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+      ctx.strokeStyle = 'rgba(57,255,20,0.15)';
+      ctx.lineWidth = 10; ctx.stroke();
+    }
+    if (isReroute) {
+      ctx.beginPath();
+      ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+      ctx.strokeStyle = 'rgba(255,214,10,0.18)';
+      ctx.lineWidth = 12; ctx.stroke();
+    }
+
+    // Weight label
+    if (showLabels) {
+      const mx = (nu.x + nv.x) / 2, my = (nu.y + nv.y) / 2;
+      const col = isFailed ? '#ff2d55' : isReroute ? '#ffd60a' : isMST ? '#39ff14' : '#4a6080';
+      ctx.font = 'bold 11px Share Tech Mono';
+      ctx.fillStyle = 'rgba(8,12,16,0.85)';
+      const tw = ctx.measureText(e.weight + 'ms').width;
+      ctx.fillRect(mx - tw/2 - 3, my - 9, tw + 6, 16);
+      ctx.fillStyle = col;
+      ctx.textAlign = 'center';
+      ctx.fillText(e.weight + 'ms', mx, my + 3);
+    }
+  });
+
+  // Edge-src indicator
+  if (edgeSrc !== null && mode === 'addEdge') {
+    const n = nodes.find(x => x.id === edgeSrc);
+    if (n) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 20, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(0,229,255,0.6)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Draw nodes
+  nodes.forEach(n => {
+    const isSrc = edgeSrc === n.id;
+    const r = 18;
+
+    // Outer ring
+    ctx.beginPath(); ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
+    ctx.fillStyle = isSrc ? 'rgba(0,229,255,0.2)' : 'rgba(0,229,255,0.04)';
+    ctx.fill();
+
+    // Node circle
+    ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#0d1520';
+    ctx.fill();
+    ctx.strokeStyle = isSrc ? '#00e5ff' : '#1a2d44';
+    ctx.lineWidth = isSrc ? 2 : 1.5;
+    ctx.stroke();
+
+    // Label
+    ctx.font = 'bold 12px Share Tech Mono';
+    ctx.fillStyle = isSrc ? '#00e5ff' : '#c8d8e8';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.label, n.x, n.y + 4);
+  });
+}
+
+function sameEdge(a, b) {
+  return (a.u === b.u && a.v === b.v) || (a.u === b.v && a.v === b.u);
+}
+function isFailedEdge(e) {
+  if (!failedEdge) return false;
+  return sameEdge(failedEdge, e);
+}
+
+/* ══════════════════════════════════════════
+   MOUSE EVENTS
+══════════════════════════════════════════ */
+function getPos(evt) {
+  const r = cvs.getBoundingClientRect();
+  return { x: evt.clientX - r.left, y: evt.clientY - r.top };
+}
+function hitNode(x, y) {
+  return nodes.find(n => Math.hypot(n.x - x, n.y - y) < 20);
+}
+function hitEdge(x, y) {
+  for (let e of edges) {
+    if (!e.active) continue;
+    const nu = nodes.find(n => n.id === e.u);
+    const nv = nodes.find(n => n.id === e.v);
+    if (!nu || !nv) continue;
+    const d = pointToSegDist(x, y, nu.x, nu.y, nv.x, nv.y);
+    if (d < 10) return e;
+  }
+  return null;
+}
+function pointToSegDist(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay;
+  const t = Math.max(0, Math.min(1, ((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy)));
+  return Math.hypot(px - ax - t*dx, py - ay - t*dy);
+}
+
+cvs.addEventListener('mousedown', evt => {
+  const {x, y} = getPos(evt);
+  const n = hitNode(x, y);
+  if (mode === 'view' && n) {
+    dragging = n;
+  }
+});
+cvs.addEventListener('mousemove', evt => {
+  const {x, y} = getPos(evt);
+  if (dragging) {
+    dragging.x = x; dragging.y = y;
+    draw(); return;
+  }
+  const n = hitNode(x, y);
+  const e = !n ? hitEdge(x, y) : null;
+  const tt = document.getElementById('tooltip');
+  if (n) {
+    tt.style.display = 'block';
+    tt.style.left = (evt.clientX + 14) + 'px';
+    tt.style.top = (evt.clientY - 10) + 'px';
+    tt.textContent = `Node ${n.label} — ${edges.filter(e=>e.active&&(e.u===n.id||e.v===n.id)).length} connections`;
+  } else if (e) {
+    tt.style.display = 'block';
+    tt.style.left = (evt.clientX + 14) + 'px';
+    tt.style.top = (evt.clientY - 10) + 'px';
+    tt.textContent = `Edge ${e.u}↔${e.v} | Latency: ${e.weight}ms`;
+  } else {
+    tt.style.display = 'none';
+  }
+});
+cvs.addEventListener('mouseup', () => { dragging = null; });
+
+cvs.addEventListener('click', evt => {
+  const {x, y} = getPos(evt);
+  if (mode === 'addNode') {
+    addNode(x, y);
+  } else if (mode === 'addEdge') {
+    const n = hitNode(x, y);
+    if (!n) return;
+    if (edgeSrc === null) {
+      edgeSrc = n.id; draw();
+    } else if (edgeSrc !== n.id) {
+      addEdge(edgeSrc, n.id);
+      edgeSrc = null; draw();
+    }
+  } else if (mode === 'delete') {
+    const n = hitNode(x, y);
+    if (n) {
+      nodes = nodes.filter(nd => nd.id !== n.id);
+      edges = edges.filter(e => e.u !== n.id && e.v !== n.id);
+      updateUI(); draw(); return;
+    }
+    const e = hitEdge(x, y);
+    if (e) {
+      edges = edges.filter(ed => ed.id !== e.id);
+      updateUI(); draw();
+    }
+  } else if (mode === 'fail') {
+    const e = hitEdge(x, y);
+    if (e) {
+      failedEdge = {u: e.u, v: e.v};
+      rerouteEdge = null;
+      document.getElementById('fail-info').style.display = 'block';
+      document.getElementById('fail-info').textContent =
+        `Failed: ${e.u} ↔ ${e.v} (${e.weight}ms)`;
+      notify(`Edge ${e.u}↔${e.v} marked as FAILED`, 'danger');
+      draw();
+    }
+  }
+});
+
+/* ══════════════════════════════════════════
+   GRAPH OPERATIONS
+══════════════════════════════════════════ */
+function addNode(x, y) {
+  const id = nodeId++;
+  nodes.push({id, x, y, label: String(id)});
+  updateUI(); draw();
+  notify(`Node ${id} added`);
+}
+function addEdge(u, v) {
+  if (edges.find(e => (e.u===u&&e.v===v)||(e.u===v&&e.v===u))) {
+    notify('Edge already exists', 'warn'); return;
+  }
+  const w = Math.floor(Math.random() * 196) + 5;
+  edges.push({id: edgeId++, u, v, weight: w, active: true});
+  updateUI(); draw();
+  notify(`Edge ${u}↔${v} added (${w}ms)`);
+}
+function clearGraph() {
+  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null;
+  nodeId=0; edgeId=0; edgeSrc=null;
+  updateUI(); draw();
+  document.getElementById('fail-info').style.display='none';
+}
+function clearMST() {
+  mstEdges=[]; rerouteEdge=null;
+  draw();
+  document.getElementById('algo-summary').style.display='none';
+  document.getElementById('steps-list').innerHTML =
+    '<div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">Run an algorithm to see steps…</div>';
+}
+function updateUI() {
+  const n = nodes.length;
+  document.getElementById('graph-stats').textContent =
+    `Nodes: ${n} | Edges: ${edges.filter(e=>e.active).length}`;
+  const sel = document.getElementById('start-node');
+  sel.innerHTML = nodes.map(nd =>
+    `<option value="${nd.id}">Node ${nd.id}</option>`).join('');
+}
+function setMode(m) {
+  mode = m; edgeSrc = null;
+  const hints = {
+    view: 'Drag nodes to reposition',
+    addNode: 'Click canvas to place a node',
+    addEdge: 'Click source node, then target node',
+    delete: 'Click node or edge to delete',
+    fail: 'Click an edge to mark it as failed',
+  };
+  document.getElementById('active-mode').textContent = m.toUpperCase();
+  document.getElementById('mode-hint').textContent = hints[m] || '';
+  draw();
+}
+function fitView() {
+  if (!nodes.length) return;
+  const pad = 60;
+  const xs = nodes.map(n=>n.x), ys = nodes.map(n=>n.y);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const W=cvs.width-pad*2, H=cvs.height-pad*2;
+  const scaleX = maxX===minX ? 1 : W/(maxX-minX);
+  const scaleY = maxY===minY ? 1 : H/(maxY-minY);
+  const s = Math.min(scaleX, scaleY, 2);
+  nodes.forEach(n => {
+    n.x = pad + (n.x - minX) * s;
+    n.y = pad + (n.y - minY) * s;
+  });
+  draw();
+}
+function toggleLabels() { showLabels = !showLabels; draw(); }
+
+/* ══════════════════════════════════════════
+   GENERATE RANDOM GRAPH
+══════════════════════════════════════════ */
+async function generateGraph() {
+  const n = document.getElementById('node-count').value;
+  const d = document.getElementById('density').value;
+  const resp = await fetch('/api/random_graph', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({nodes:n, density:d})
+  });
+  const data = await resp.json();
+
+  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null;
+  nodeId=0; edgeId=0;
+
+  const W=cvs.width, H=cvs.height;
+  const cx=W/2, cy=H/2;
+  const R = Math.min(W,H)*0.38;
+
+  for(let i=0;i<data.nodes;i++){
+    const a = (2*Math.PI*i/data.nodes) - Math.PI/2;
+    nodes.push({
+      id:i, x: cx+R*Math.cos(a), y: cy+R*Math.sin(a), label:String(i)
+    });
+    nodeId=i+1;
+  }
+  data.edges.forEach(e => {
+    edges.push({id:edgeId++, u:e.u, v:e.v, weight:e.weight, active:true});
+  });
+  updateUI(); draw(); clearMST();
+  document.getElementById('fail-info').style.display='none';
+  notify(`Network with ${data.nodes} nodes generated`);
+}
+
+/* ══════════════════════════════════════════
+   RUN ALGORITHM
+══════════════════════════════════════════ */
+async function runAlgo(algo) {
+  if (nodes.length < 2) { notify('Need at least 2 nodes', 'warn'); return; }
+  clearMST();
+  const start = parseInt(document.getElementById('start-node').value);
+  const payload = {
+    nodes: nodes.length,
+    edges: edges.filter(e=>e.active),
+    start
+  };
+  try {
+    document.getElementById('canvas-status').textContent = `Running ${algo}…`;
+    const resp = await fetch(`/api/${algo}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    document.getElementById('canvas-status').textContent = 'Done';
+    applyResult(data);
+  } catch(err) {
+    notify('Error: ' + err.message, 'danger');
+  }
+}
+
+function applyResult(data) {
+  // Extract MST edges from accepted steps
+  mstEdges = data.steps
+    .filter(s => s.accepted)
+    .filter(s => s.u !== s.v)
+    .map(s => ({u: s.u, v: s.v, weight: s.weight}));
+  draw();
+
+  // Summary card
+  document.getElementById('algo-summary').style.display = 'block';
+  document.getElementById('algo-name').textContent =
+    data.algorithm === 'kruskal' ? '🔗 Kruskal\'s MST' : '🌿 Prim\'s MST';
+  document.getElementById('mst-weight').textContent = data.mst_weight + ' ms';
+  document.getElementById('mst-edges').textContent = data.mst_edges;
+  document.getElementById('mst-comps').textContent = data.comparisons;
+  document.getElementById('mst-unions').textContent = data.unions;
+
+  const tags = mstEdges.map(e =>
+    `<span class="edge-tag">${e.u}↔${e.v} <span style="opacity:.6">${e.weight}ms</span></span>`
+  ).join('');
+  document.getElementById('mst-edge-tags').innerHTML = tags;
+
+  // Steps
+  const list = document.getElementById('steps-list');
+  list.innerHTML = '';
+  data.steps.forEach((s, i) => {
+    const div = document.createElement('div');
+    const cls = s.u===s.v ? 'start' : s.accepted ? 'accepted' : 'skipped';
+    div.className = `step-item ${cls}`;
+    div.style.animationDelay = (i * 0.04) + 's';
+    div.innerHTML = `<span class="step-num">#${Math.abs(s.step)}</span>
+      ${s.accepted ? '✔' : '✘'} <b>${s.u}↔${s.v}</b>
+      ${s.u!==s.v ? `<span style="color:var(--accent);margin-left:4px">${s.weight}ms</span>` : ''}
+      <div class="step-note">${s.note}</div>`;
+    list.appendChild(div);
+  });
+
+  // Complexity tab
+  renderComplexity(data);
+  notify(`${data.algorithm === 'kruskal' ? "Kruskal's" : "Prim's"} MST complete — ${data.mst_weight}ms total`);
+}
+
+function renderComplexity(data) {
+  const V = nodes.length, E = edges.filter(e=>e.active).length;
+  const isK = data.algorithm === 'kruskal';
+  const grid = document.getElementById('cx-grid');
+  grid.innerHTML = `
+    <div class="cx-box">
+      <div class="cx-label">Algorithm</div>
+      <div class="cx-value">${isK ? "Kruskal's" : "Prim's"}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">Time Complexity</div>
+      <div class="cx-value">${data.time_complexity}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">Space Complexity</div>
+      <div class="cx-value">${data.space_complexity}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">Actual Comparisons</div>
+      <div class="cx-value">${data.comparisons}</div>
+    </div>
+    <div class="cx-box cx-wide" style="background:rgba(57,255,20,.04);border-color:rgba(57,255,20,.2)">
+      <div class="cx-label">Analysis (V=${V}, E=${E})</div>
+      <div style="font-family:var(--mono);font-size:.78rem;color:var(--text);margin-top:6px;line-height:1.7">
+        ${isK
+          ? `Kruskal sorts all ${E} edges → O(E log E). Union-Find with path compression + rank ≈ O(α(V)) per op. Total: O(E log E + E·α(V)) ≈ <b>O(E log E)</b>.`
+          : `Prim scans all ${V} nodes × ${V} adjacency ≈ O(V²) = ${V*V} ops. With a priority queue: O((V+E) log V). Used adjacency matrix for simplicity → O(V²).`
+        }
+      </div>
+    </div>
+    <div class="cx-box cx-wide">
+      <div class="cx-label">Union-Find (DSU)</div>
+      <div style="font-family:var(--mono);font-size:.75rem;color:var(--text2);margin-top:6px;line-height:1.7">
+        Parent array: O(V) space. Path compression flattens trees. Union by rank keeps depth ≤ log V. Inverse-Ackermann amortised cost makes ${data.unions} union ops effectively O(1) each.
+      </div>
+    </div>
+  `;
+}
+
+/* ══════════════════════════════════════════
+   REROUTE
+══════════════════════════════════════════ */
+async function runReroute() {
+  if (!failedEdge) { notify('Select a failed edge first', 'warn'); return; }
+  const payload = {
+    nodes: nodes.length,
+    fail_u: failedEdge.u,
+    fail_v: failedEdge.v,
+    edges: edges.filter(e=>e.active)
+  };
+  try {
+    const resp = await fetch('/api/reroute', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    showRerouteResult(data);
+    if (data.found && data.replacement_u >= 0) {
+      rerouteEdge = {u: data.replacement_u, v: data.replacement_v, weight: data.replacement_weight};
+    }
+    draw();
+    showTab('reroute');
+  } catch(err) {
+    notify('Reroute error: ' + err.message, 'danger');
+  }
+}
+
+function showRerouteResult(data) {
+  const panel = document.getElementById('reroute-result');
+  const cxGrid = `
+    <div class="cx-box">
+      <div class="cx-label">Time Complexity</div>
+      <div class="cx-value">${data.time_complexity}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">Space Complexity</div>
+      <div class="cx-value">${data.space_complexity}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">Comparisons</div>
+      <div class="cx-value">${data.comparisons}</div>
+    </div>
+    <div class="cx-box">
+      <div class="cx-label">MST Edges After</div>
+      <div class="cx-value">${data.mst_edges_after}</div>
+    </div>
+  `;
+  panel.innerHTML = `
+    <div class="${data.found ? 'success-badge' : 'failure-badge'}">
+      ${data.found ? '✔ REROUTE SUCCESSFUL' : '✘ NO ALTERNATE PATH'}
+    </div>
+    <div class="stat-row">
+      <span>Failed Edge</span>
+      <span><span class="edge-tag fail">${data.failed_u}↔${data.failed_v}</span></span>
+    </div>
+    ${data.found && data.replacement_u >= 0 ? `
+    <div class="stat-row">
+      <span>Replacement Edge</span>
+      <span><span class="edge-tag replace">${data.replacement_u}↔${data.replacement_v} ${data.replacement_weight > 0 ? '('+data.replacement_weight+'ms)' : '(alt path)'}</span></span>
+    </div>` : ''}
+    <div class="analysis-text">${data.analysis}</div>
+    <div class="complexity-grid">${cxGrid}</div>
+    <div class="cx-box" style="margin-top:4px">
+      <div class="cx-label">Algorithm Explanation</div>
+      <div style="font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-top:6px;line-height:1.7">
+        1. Remove failed edge from graph.<br>
+        2. Rebuild MST with Kruskal on remaining edges → O(E log E).<br>
+        3. Use Union-Find to check if source & dest still connected → O(α(V)).<br>
+        4. If partitioned, scan all cross-component edges for min-weight bridge → O(E).<br>
+        Total: O(E log E + V) with O(V+E) space.
+      </div>
+    </div>
+  `;
+  notify(data.found ? 'Reroute path found!' : 'No alternate path available', data.found ? 'success' : 'danger');
+}
+
+/* ══════════════════════════════════════════
+   TABS
+══════════════════════════════════════════ */
+function showTab(name) {
+  ['steps','complexity','reroute'].forEach(t => {
+    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab').forEach((el, i) => {
+    el.classList.toggle('active', ['steps','complexity','reroute'][i] === name);
+  });
+}
+
+/* ══════════════════════════════════════════
+   NOTIFICATIONS
+══════════════════════════════════════════ */
+let notifTimer;
+function notify(msg, type='info') {
+  const el = document.getElementById('notif');
+  el.textContent = msg;
+  el.style.borderColor = type==='danger' ? '#ff2d55' : type==='warn' ? '#ff6b35' : type==='success' ? '#39ff14' : '#00e5ff';
+  el.style.color = type==='danger' ? '#ff2d55' : type==='warn' ? '#ff6b35' : type==='success' ? '#39ff14' : '#00e5ff';
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+/* ── INIT ─────────────────────────────── */
+resize();
+generateGraph();
+</script>
+</body>
+</html>
