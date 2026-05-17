@@ -403,7 +403,7 @@ input[type=number]:focus, select:focus {
     <div class="card">
       <div class="card-title">⚠ Fault Simulation</div>
       <div style="font-size:.72rem;color:var(--dim);margin-bottom:8px">
-        Click any edge to mark it failed, then reroute.
+        Click an optimized edge to mark it failed, then reroute.
       </div>
       <div style="display:flex;gap:6px">
         <button class="btn sm danger" id="btn-fail" onclick="setMode('fail')">Select Failure Edge</button>
@@ -503,6 +503,7 @@ let edges = [];   // {id, u, v, weight, active}
 let mstEdges = [];      // [{u,v,weight}]
 let failedEdge = null;  // {u, v}
 let rerouteEdge = null; // {u, v, weight}
+let rerouteEdges = [];  // [{u, v, weight}]
 
 let mode = 'view';
 let edgeSrc = null;
@@ -548,7 +549,7 @@ function draw() {
 
     const isMST    = mstEdges.some(m => sameEdge(m, e));
     const isFailed = isFailedEdge(e);
-    const isReroute = rerouteEdge && sameEdge(rerouteEdge, e);
+    const isReroute = rerouteEdges.some(r => sameEdge(r, e)) || (rerouteEdge && sameEdge(rerouteEdge, e));
 
     ctx.beginPath();
     ctx.moveTo(nu.x, nu.y);
@@ -737,12 +738,19 @@ cvs.addEventListener('click', evt => {
   } else if (mode === 'fail') {
     const e = hitEdge(x, y);
     if (e) {
-      failedEdge = {u: e.u, v: e.v};
+      if (mstEdges.length && !mstEdges.some(m => sameEdge(m, e))) {
+        notify('Select an optimized/MST edge to fail', 'warn');
+        return;
+      }
+      e.active = false;
+      failedEdge = {u: e.u, v: e.v, weight: e.weight};
       rerouteEdge = null;
+      rerouteEdges = [];
       document.getElementById('fail-info').style.display = 'block';
       document.getElementById('fail-info').textContent =
         `Failed: ${e.u} ↔ ${e.v} (${e.weight}ms)`;
       notify(`Edge ${e.u}↔${e.v} marked as FAILED`, 'danger');
+      updateUI();
       draw();
     }
   }
@@ -767,13 +775,13 @@ function addEdge(u, v) {
   notify(`Edge ${u}↔${v} added (${w}ms)`);
 }
 function clearGraph() {
-  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null;
+  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null; rerouteEdges=[];
   nodeId=0; edgeId=0; edgeSrc=null;
   updateUI(); draw();
   document.getElementById('fail-info').style.display='none';
 }
 function clearMST() {
-  mstEdges=[]; rerouteEdge=null;
+  mstEdges=[]; rerouteEdge=null; rerouteEdges=[];
   draw();
   document.getElementById('algo-summary').style.display='none';
   document.getElementById('steps-list').innerHTML =
@@ -829,7 +837,7 @@ async function generateGraph() {
   });
   const data = await resp.json();
 
-  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null;
+  nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null; rerouteEdges=[];
   nodeId=0; edgeId=0;
 
   const W=cvs.width, H=cvs.height;
@@ -976,8 +984,13 @@ async function runReroute() {
     });
     const data = await resp.json();
     showRerouteResult(data);
-    if (data.found && data.replacement_u >= 0) {
-      rerouteEdge = {u: data.replacement_u, v: data.replacement_v, weight: data.replacement_weight};
+    rerouteEdge = null;
+    rerouteEdges = [];
+    if (data.found && Array.isArray(data.path)) {
+      for (let i = 0; i < data.path.length - 1; i++) {
+        const edge = edges.find(e => e.active && sameEdge(e, {u: data.path[i], v: data.path[i + 1]}));
+        rerouteEdges.push({u: data.path[i], v: data.path[i + 1], weight: edge ? edge.weight : 0});
+      }
     }
     draw();
     showTab('reroute');
@@ -988,6 +1001,7 @@ async function runReroute() {
 
 function showRerouteResult(data) {
   const panel = document.getElementById('reroute-result');
+  const pathText = Array.isArray(data.path) && data.path.length ? data.path.join(' -> ') : 'No route';
   const cxGrid = `
     <div class="cx-box">
       <div class="cx-label">Time Complexity</div>
@@ -1002,8 +1016,8 @@ function showRerouteResult(data) {
       <div class="cx-value">${data.comparisons}</div>
     </div>
     <div class="cx-box">
-      <div class="cx-label">MST Edges After</div>
-      <div class="cx-value">${data.mst_edges_after}</div>
+      <div class="cx-label">Path Weight</div>
+      <div class="cx-value">${data.path_weight ?? 0} ms</div>
     </div>
   `;
   panel.innerHTML = `
@@ -1014,22 +1028,23 @@ function showRerouteResult(data) {
       <span>Failed Edge</span>
       <span><span class="edge-tag fail">${data.failed_u}↔${data.failed_v}</span></span>
     </div>
-    ${data.found && data.replacement_u >= 0 ? `
+    ${data.found ? `
     <div class="stat-row">
-      <span>Replacement Edge</span>
-      <span><span class="edge-tag replace">${data.replacement_u}↔${data.replacement_v} ${data.replacement_weight > 0 ? '('+data.replacement_weight+'ms)' : '(alt path)'}</span></span>
+      <span>Alternate Path</span>
+      <span><span class="edge-tag replace">${pathText}</span></span>
     </div>` : ''}
     <div class="analysis-text">${data.analysis}</div>
     <div class="complexity-grid">${cxGrid}</div>
     <div class="cx-box" style="margin-top:4px">
       <div class="cx-label">Algorithm Explanation</div>
       <div style="font-family:var(--mono);font-size:.72rem;color:var(--text2);margin-top:6px;line-height:1.7">
-        1. Remove failed edge from graph.<br>
-        2. Rebuild MST with Kruskal on remaining edges → O(E log E).<br>
-        3. Use Union-Find to check if source & dest still connected → O(α(V)).<br>
-        4. If partitioned, scan all cross-component edges for min-weight bridge → O(E).<br>
-        Total: O(E log E + V) with O(V+E) space.
+        1. Permanently remove the failed edge from the graph.<br>
+        2. Start BFS from the first endpoint of the failed edge.<br>
+        3. Visit live neighboring edges until the disconnected endpoint is reached.<br>
+        4. Backtrack through parent nodes to recover the alternate path.<br>
+        Total: O(V + E) time with O(V) space.
       </div>
+      
     </div>
   `;
   notify(data.found ? 'Reroute path found!' : 'No alternate path available', data.found ? 'success' : 'danger');
@@ -1067,3 +1082,4 @@ generateGraph();
 </script>
 </body>
 </html>
+

@@ -186,16 +186,16 @@ void prim(int n, Edge *edges, int m, int start, AlgoResult *res) {
 
 /* ─────────────────────────────────────────────
    EDGE FAILURE & REROUTING
-   Strategy: remove failed edge, find lowest-weight
-   replacement edge that reconnects the two components
-   using Union-Find on remaining MST edges.
+   Strategy: permanently remove the failed edge, then use BFS
+   to find an alternate path between the failed edge endpoints.
 ───────────────────────────────────────────── */
 
 typedef struct {
     int found;
     int u, v, weight;
-    int mst_edges_before;
-    int mst_edges_after;
+    int path[MAX_NODES];
+    int path_length;
+    int path_weight;
     char analysis[512];
     long long comparisons;
 } RerouteResult;
@@ -203,93 +203,90 @@ typedef struct {
 void reroute(int n, Edge *edges, int m,
              int fail_u, int fail_v, RerouteResult *rr) {
     rr->comparisons = 0;
+    rr->found = 0;
+    rr->u = -1;
+    rr->v = -1;
+    rr->weight = -1;
+    rr->path_length = 0;
+    rr->path_weight = 0;
 
-    /* Step 1: build MST ignoring the failed edge */
-    Edge filtered[MAX_EDGES];
-    int fm = 0;
-    for (int i = 0; i < m; i++) {
-        if (!edges[i].active) continue;
-        /* mark the failed edge as excluded */
-        if ((edges[i].u == fail_u && edges[i].v == fail_v) ||
-            (edges[i].u == fail_v && edges[i].v == fail_u)) continue;
-        filtered[fm++] = edges[i];
-    }
+    int visited[MAX_NODES] = {0};
+    int parent[MAX_NODES];
+    int queue[MAX_NODES];
+    int front = 0, rear = 0;
 
-    qsort(filtered, fm, sizeof(Edge), edge_cmp);
+    for (int i = 0; i < n; i++) parent[i] = -1;
 
-    UnionFind uf;
-    uf_init(&uf, n);
-    Edge mst[MAX_EDGES];
-    int mst_size = 0;
+    visited[fail_u] = 1;
+    queue[rear++] = fail_u;
 
-    for (int i = 0; i < fm; i++) {
-        rr->comparisons++;
-        if (!uf_connected(&uf, filtered[i].u, filtered[i].v)) {
-            uf_union(&uf, filtered[i].u, filtered[i].v);
-            mst[mst_size++] = filtered[i];
-        }
-    }
-    rr->mst_edges_before = mst_size;
+    while (front < rear) {
+        int u = queue[front++];
+        if (u == fail_v) break;
 
-    /* Step 2: check if fail_u and fail_v are still connected via remaining MST */
-    if (uf_connected(&uf, fail_u, fail_v)) {
-        rr->found = 1;
-        /* find the path's max-weight edge as representative */
-        int best_w = INT_MAX, best_u = -1, best_v = -1;
-        for (int i = 0; i < mst_size; i++) {
+        for (int i = 0; i < m; i++) {
             rr->comparisons++;
-            if (mst[i].weight < best_w) {
-                best_w = mst[i].weight;
-                best_u = mst[i].u;
-                best_v = mst[i].v;
+            if (!edges[i].active) continue;
+            if ((edges[i].u == fail_u && edges[i].v == fail_v) ||
+                (edges[i].u == fail_v && edges[i].v == fail_u)) continue;
+
+            int next = -1;
+            if (edges[i].u == u) next = edges[i].v;
+            else if (edges[i].v == u) next = edges[i].u;
+
+            if (next != -1 && !visited[next]) {
+                visited[next] = 1;
+                parent[next] = u;
+                queue[rear++] = next;
+                if (next == fail_v) {
+                    front = rear;
+                    break;
+                }
             }
         }
-        rr->u = fail_u; rr->v = fail_v; rr->weight = 0;
-        rr->mst_edges_after = mst_size;
-        snprintf(rr->analysis, 512,
-            "Nodes %d and %d remain connected through %d alternate path(s) "
-            "in the MST. The network self-heals — no replacement edge needed. "
-            "Existing MST edges cover the connectivity.",
-            fail_u, fail_v, mst_size);
-    } else {
-        /* Step 3: find cheapest non-MST edge bridging the two components */
-        int comp_u = uf_find(&uf, fail_u);
-        int best_w = INT_MAX, best_eu = -1, best_ev = -1;
+    }
 
-        for (int i = 0; i < fm; i++) {
-            rr->comparisons++;
-            int ru = uf_find(&uf, filtered[i].u);
-            int rv = uf_find(&uf, filtered[i].v);
-            /* bridge between the two disconnected components */
-            if ((ru == comp_u && rv != comp_u) ||
-                (rv == comp_u && ru != comp_u)) {
-                if (filtered[i].weight < best_w) {
-                    best_w = filtered[i].weight;
-                    best_eu = filtered[i].u;
-                    best_ev = filtered[i].v;
+    if (visited[fail_v]) {
+        int rev[MAX_NODES];
+        int len = 0;
+        for (int cur = fail_v; cur != -1; cur = parent[cur]) {
+            rev[len++] = cur;
+            if (cur == fail_u) break;
+        }
+
+        rr->path_length = len;
+        for (int i = 0; i < len; i++) {
+            rr->path[i] = rev[len - 1 - i];
+        }
+
+        int total = 0;
+        for (int i = 0; i < rr->path_length - 1; i++) {
+            int a = rr->path[i];
+            int b = rr->path[i + 1];
+            for (int j = 0; j < m; j++) {
+                if (!edges[j].active) continue;
+                if ((edges[j].u == a && edges[j].v == b) ||
+                    (edges[j].u == b && edges[j].v == a)) {
+                    total += edges[j].weight;
+                    break;
                 }
             }
         }
 
-        if (best_eu != -1) {
-            rr->found = 1;
-            rr->u = best_eu; rr->v = best_ev; rr->weight = best_w;
-            rr->mst_edges_after = mst_size + 1;
-            snprintf(rr->analysis, 512,
-                "Edge (%d↔%d) failed. Network partitioned into two components. "
-                "Best replacement: edge (%d↔%d) with latency %d ms. "
-                "This is the minimum-weight cross-component edge available.",
-                fail_u, fail_v, best_eu, best_ev, best_w);
-        } else {
-            rr->found = 0;
-            rr->u = -1; rr->v = -1; rr->weight = -1;
-            rr->mst_edges_after = mst_size;
-            snprintf(rr->analysis, 512,
-                "Edge (%d↔%d) failed. No alternative path exists — "
-                "the network is permanently partitioned at this failure point. "
-                "Add more redundant links to improve resilience.",
-                fail_u, fail_v);
-        }
+        rr->found = 1;
+        rr->u = rr->path_length > 1 ? rr->path[0] : -1;
+        rr->v = rr->path_length > 1 ? rr->path[1] : -1;
+        rr->weight = total;
+        rr->path_weight = total;
+        snprintf(rr->analysis, 512,
+            "Edge (%d<->%d) is permanently removed. BFS found an alternate "
+            "route from %d to %d using %d edge(s), total latency %d ms.",
+            fail_u, fail_v, fail_u, fail_v, rr->path_length - 1, total);
+    } else {
+        snprintf(rr->analysis, 512,
+            "Edge (%d<->%d) is permanently removed. BFS could not reach node %d "
+            "from node %d, so no alternate path exists in the remaining graph.",
+            fail_u, fail_v, fail_v, fail_u);
     }
 }
 
@@ -414,15 +411,19 @@ int main(int argc, char *argv[]) {
 
         printf("{\"found\":%s,\"failed_u\":%d,\"failed_v\":%d,"
                "\"replacement_u\":%d,\"replacement_v\":%d,\"replacement_weight\":%d,"
-               "\"mst_edges_before\":%d,\"mst_edges_after\":%d,"
-               "\"comparisons\":%lld,"
-               "\"time_complexity\":\"O(E log E + V)\","
-               "\"space_complexity\":\"O(V + E)\","
-               "\"analysis\":\"%s\"}",
+               "\"path_length\":%d,\"path_weight\":%d,\"path\":[",
                rr.found ? "true" : "false",
                fail_u, fail_v,
                rr.u, rr.v, rr.weight,
-               rr.mst_edges_before, rr.mst_edges_after,
+               rr.path_length, rr.path_weight);
+        for (int i = 0; i < rr.path_length; i++) {
+            printf("%d", rr.path[i]);
+            if (i < rr.path_length - 1) printf(",");
+        }
+        printf("],\"comparisons\":%lld,"
+               "\"time_complexity\":\"O(V + E)\","
+               "\"space_complexity\":\"O(V)\","
+               "\"analysis\":\"%s\"}",
                rr.comparisons, rr.analysis);
         return 0;
     }
@@ -430,3 +431,4 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "{\"error\":\"Unknown command: %s\"}\n", argv[1]);
     return 1;
 }
+

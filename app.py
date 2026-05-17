@@ -4,7 +4,7 @@ from flask import Flask, render_template, request, jsonify
 app = Flask(__name__)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-BINARY = os.path.join(BASE, "c_backend", "network")
+BINARY = os.path.join(BASE, "c_backend", "network.exe" if os.name == "nt" else "network")
 
 def run_c(args):
     result = subprocess.run(
