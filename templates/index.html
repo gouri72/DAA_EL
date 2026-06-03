@@ -9,21 +9,21 @@
 <style>
 /* ── CSS VARIABLES ───────────────────────── */
 :root {
-  --bg:       #080c10;
-  --surface:  #0d1520;
-  --border:   #1a2d44;
-  --accent:   #00e5ff;
-  --green:    #39ff14;
-  --orange:   #ff6b35;
-  --red:      #ff2d55;
-  --yellow:   #ffd60a;
-  --dim:      #4a6080;
-  --text:     #c8d8e8;
-  --text2:    #7a9ab8;
+  --bg:       #000000;          /* Absolute Black */
+  --surface:  #070c16;          /* Dark Blue */
+  --border:   #152033;          /* Outlines and boundaries */
+  --accent:   #ffffff;          /* White primary accent */
+  --sponsor-blue: #1976D2;      /* Bright Sponsor Blue from the image */
+  --green:    #00E676;          /* Professional Neon Green for MST */
+  --orange:   #FF6D00;          /* Professional Orange for active transitions */
+  --red:      #FF1744;          /* Crimson Red for node/link removal/failures */
+  --dim:      #5c6b73;          /* Muted grey/blue */
+  --text:     #ffffff;          /* White primary text */
+  --text2:    #b0bec5;          /* Secondary text */
   --mono:     'Share Tech Mono', monospace;
   --sans:     'Barlow', sans-serif;
   --cond:     'Barlow Condensed', sans-serif;
-  --r:        6px;
+  --r:        4px;              /* Sharper borders */
 }
 
 /* ── RESET & BASE ───────────────────────── */
@@ -42,8 +42,8 @@ body::before {
   content: '';
   position: fixed; inset: 0;
   background-image:
-    linear-gradient(rgba(0,229,255,.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0,229,255,.02) 1px, transparent 1px);
+    linear-gradient(rgba(255,255,255,.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.015) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none; z-index: 0;
 }
@@ -53,18 +53,18 @@ header {
   position: relative; z-index: 10;
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 28px;
-  background: linear-gradient(90deg, #0a1628 0%, #0d1f35 100%);
+  background: linear-gradient(90deg, #000000 0%, #070c16 100%);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 2px 20px rgba(0,229,255,.08);
+  box-shadow: 0 2px 20px rgba(27, 38, 59, 0.4);
 }
 .logo {
   font-family: var(--cond);
   font-size: 1.8rem; font-weight: 900;
   letter-spacing: .06em;
   color: var(--accent);
-  text-shadow: 0 0 18px rgba(0,229,255,.5);
+  text-shadow: 0 0 18px rgba(255,255,255,.2);
 }
-.logo span { color: var(--green); }
+.logo span { color: var(--sponsor-blue); }
 .header-badge {
   font-family: var(--mono);
   font-size: .7rem; color: var(--dim);
@@ -129,16 +129,16 @@ header {
 }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .btn.primary {
-  background: var(--accent); color: #000; border-color: var(--accent);
+  background: var(--accent); color: #000000; border-color: var(--accent);
   font-weight: 600;
 }
-.btn.primary:hover { background: #33eeff; }
+.btn.primary:hover { background: #e0e0e0; }
 .btn.success { border-color: var(--green); color: var(--green); }
-.btn.success:hover { background: rgba(57,255,20,.12); }
+.btn.success:hover { background: rgba(0, 230, 118, 0.12); }
 .btn.danger { border-color: var(--red); color: var(--red); }
-.btn.danger:hover { background: rgba(255,45,85,.12); }
+.btn.danger:hover { background: rgba(255, 23, 68, 0.12); }
 .btn.warn { border-color: var(--orange); color: var(--orange); }
-.btn.warn:hover { background: rgba(255,107,53,.12); }
+.btn.warn:hover { background: rgba(255, 109, 0, 0.12); }
 .btn.sm { padding: 4px 10px; font-size: .68rem; }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
 
@@ -203,16 +203,29 @@ input[type=number]:focus, select:focus {
   animation: slideIn .25s forwards;
 }
 .step-item.accepted { border-color: var(--green); }
-.step-item.skipped  { border-color: var(--dim); color: var(--dim); }
+.step-item.skipped  { border-color: var(--border); color: var(--dim); }
 .step-item.start    { border-color: var(--accent); }
 @keyframes slideIn {
   to { opacity: 1; transform: translateX(0); }
 }
 .step-num {
-  font-size: .65rem; color: var(--accent);
+  font-size: .65rem; color: var(--text2);
   display: inline-block; width: 24px;
 }
-.step-note { color: var(--text2); margin-top: 2px; font-size: .68rem; }
+.step-status {
+  font-size: 0.65rem;
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+  display: inline-block;
+  text-transform: uppercase;
+}
+.status-ok { background: rgba(0, 230, 118, 0.15); color: var(--green); border: 1px solid rgba(0, 230, 118, 0.3); }
+.status-skip { background: rgba(255, 23, 68, 0.15); color: var(--red); border: 1px solid rgba(255, 23, 68, 0.2); }
+.status-start { background: rgba(255, 255, 255, 0.1); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); }
+.step-note { color: var(--text2); margin-top: 4px; font-size: .68rem; }
 
 /* ── COMPLEXITY BADGE ───────────────────── */
 .complexity-grid {
@@ -347,7 +360,10 @@ input[type=number]:focus, select:focus {
 
   <!-- ══ LEFT PANEL — CONTROLS ══ -->
   <aside class="panel">
-    <div class="panel-title">🌐 Network Builder</div>
+    <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--sponsor-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+      Network Builder
+    </div>
 
     <!-- Generate -->
     <div class="card">
@@ -362,8 +378,9 @@ input[type=number]:focus, select:focus {
         <input type="range" id="density" min="0.3" max="0.9" step="0.1" value="0.5"
                oninput="document.getElementById('density-label').textContent=this.value"/>
       </div>
-      <button class="btn primary" style="width:100%;margin-top:12px" onclick="generateGraph()">
-        ⚡ Generate Network
+      <button class="btn primary" style="width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;" onclick="generateGraph()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+        Generate Network
       </button>
     </div>
 
@@ -371,10 +388,22 @@ input[type=number]:focus, select:focus {
     <div class="card">
       <div class="card-title">Manual Build</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn sm" id="btn-add-node" onclick="setMode('addNode')">＋ Node</button>
-        <button class="btn sm" id="btn-add-edge" onclick="setMode('addEdge')">⟵ Edge</button>
-        <button class="btn sm danger" id="btn-delete" onclick="setMode('delete')">✕ Delete</button>
-        <button class="btn sm" onclick="clearGraph()">⊘ Clear</button>
+        <button class="btn sm" id="btn-add-node" style="display:inline-flex;align-items:center;gap:4px;" onclick="setMode('addNode')">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+          Node
+        </button>
+        <button class="btn sm" id="btn-add-edge" style="display:inline-flex;align-items:center;gap:4px;" onclick="setMode('addEdge')">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          Edge
+        </button>
+        <button class="btn sm danger" id="btn-delete" style="display:inline-flex;align-items:center;gap:4px;" onclick="setMode('delete')">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          Delete
+        </button>
+        <button class="btn sm" style="display:inline-flex;align-items:center;gap:4px;" onclick="clearGraph()">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+          Clear
+        </button>
       </div>
       <div style="margin-top:8px;font-size:.72rem;color:var(--dim);" id="mode-hint">
         Click canvas to add a node
@@ -393,15 +422,24 @@ input[type=number]:focus, select:focus {
     <div class="card">
       <div class="card-title">Run Optimisation</div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="btn success" onclick="runAlgo('kruskal')">▶ Kruskal's MST</button>
-        <button class="btn" onclick="runAlgo('prim')">▶ Prim's MST</button>
-        <button class="btn warn" onclick="clearMST()">↺ Clear MST</button>
+        <button class="btn success" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="runAlgo('kruskal')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Kruskal's MST
+        </button>
+        <button class="btn" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="runAlgo('prim')">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Prim's MST
+        </button>
+        <button class="btn warn" style="display:flex;align-items:center;justify-content:center;gap:6px;" onclick="clearMST()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+          Clear MST
+        </button>
       </div>
     </div>
 
     <!-- Edge Failure -->
     <div class="card">
-      <div class="card-title">⚠ Fault Simulation</div>
+      <div class="card-title">Fault Simulation</div>
       <div style="font-size:.72rem;color:var(--dim);margin-bottom:8px">
         Click an optimized edge to mark it failed, then reroute.
       </div>
@@ -421,21 +459,56 @@ input[type=number]:focus, select:focus {
       <span style="color:var(--dim);margin-left:8px" id="graph-stats">Nodes: 0 | Edges: 0</span>
     </div>
     <div class="canvas-toolbar">
-      <button class="btn sm" onclick="fitView()">⊞ Fit</button>
-      <button class="btn sm" onclick="toggleLabels()">⊟ Labels</button>
+      <button class="btn sm" style="display:inline-flex;align-items:center;gap:4px;" onclick="fitView()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="9" x2="15" y2="15"></line><line x1="15" y1="9" x2="9" y2="15"></line></svg>
+        Fit View
+      </button>
+      <button class="btn sm" style="display:inline-flex;align-items:center;gap:4px;" onclick="toggleLabels()">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Labels
+      </button>
       <span class="canvas-status" id="canvas-status">Ready</span>
+    </div>
+    <!-- Interactive Animation Control Bar -->
+    <div class="canvas-toolbar animation-ctrl" id="anim-ctrl-bar" style="display: none; background: rgba(10, 15, 29, 0.95); border-bottom: 1px solid var(--border); align-items: center; justify-content: space-between; gap: 12px; z-index: 10; padding: 10px 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn sm success" id="btn-anim-play" style="display:inline-flex;align-items:center;gap:4px;" onclick="toggleAnimPlay()">
+          <span id="play-icon-container" style="display:inline-flex;align-items:center;"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+          <span id="play-text-container">Play</span>
+        </button>
+        <button class="btn sm" id="btn-anim-step" style="display:inline-flex;align-items:center;gap:4px;" onclick="stepAnim()">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+          Step
+        </button>
+        <button class="btn sm danger" id="btn-anim-stop" style="display:inline-flex;align-items:center;gap:4px;" onclick="stopAnim()">
+          <svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+          Stop
+        </button>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0;">
+        <label style="margin: 0; white-space: nowrap; font-family: var(--mono); font-size: 0.72rem; color: var(--text2); text-transform: uppercase;">Speed:</label>
+        <input type="range" id="anim-speed" min="200" max="2000" step="100" value="800" style="width: 80px; accent-color: var(--accent); cursor: pointer;" oninput="updateAnimSpeed(this.value)">
+        <span id="anim-speed-val" style="font-family: var(--mono); font-size: 0.72rem; color: var(--text2); min-width: 32px;">0.8s</span>
+        
+        <div style="flex: 1; height: 6px; background: var(--border); border-radius: 3px; position: relative; overflow: hidden; display: flex; align-items: center; min-width: 50px;">
+          <div id="anim-progress-bar" style="width: 0%; height: 100%; background: var(--green); transition: width 0.15s ease;"></div>
+        </div>
+        <span id="anim-progress-text" style="font-family: var(--mono); font-size: 0.72rem; color: var(--green); white-space: nowrap; min-width: 40px; text-align: right;">0 / 0</span>
+      </div>
     </div>
     <canvas id="graph-canvas"></canvas>
   </div>
 
   <!-- ══ RIGHT PANEL — RESULTS ══ -->
   <aside class="panel">
-    <div class="panel-title">📊 Analysis</div>
+    <div class="panel-title" style="display:flex;align-items:center;gap:8px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--sponsor-blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      Analysis
+    </div>
 
     <div class="tabs">
       <button class="tab active" onclick="showTab('steps')">Steps</button>
       <button class="tab" onclick="showTab('complexity')">Complexity</button>
-      <button class="tab" onclick="showTab('reroute')">Fault Recovery</button>
     </div>
 
     <!-- STEPS TAB -->
@@ -482,14 +555,7 @@ input[type=number]:focus, select:focus {
       </div>
     </div>
 
-    <!-- REROUTE TAB -->
-    <div id="tab-reroute" style="display:none">
-      <div class="reroute-panel" id="reroute-result">
-        <div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">
-          Select a failure edge and click Reroute…
-        </div>
-      </div>
-    </div>
+
   </aside>
 
 </div>
@@ -513,6 +579,61 @@ let dragging = null;
 let nodeId = 0;
 let edgeId = 0;
 
+// Interactive Animation State Variables
+let isAnimating = false;
+let animInterval = null;
+let animSteps = [];
+let animCurrentIdx = -1;
+let animSpeed = 800; // ms
+let animMstEdges = [];
+let animSkippedEdges = [];
+let animCurrentEval = null; // StepRecord
+let animDsu = null; // client DSU for Kruskal's dynamic coloring
+let animPrimVisited = new Set();
+let animPrimFrontier = [];
+let lastAlgoResult = null;
+let startNodeId = 0;
+
+const NEON_COLORS = [
+  '#00e5ff', // Cyan
+  '#ff007f', // Rose/Pink
+  '#bd00ff', // Purple/Violet
+  '#ff6b35', // Warm Orange
+  '#ffd60a', // Electric Yellow
+  '#39ff14', // Neon Green
+  '#ff2d55', // Red/Crimson
+  '#e0aaff', // Lavender
+  '#00f6ff'  // Light blue
+];
+
+class DSU {
+  constructor(maxId) {
+    const size = Math.max(100, maxId + 1);
+    this.parent = Array.from({length: size}, (_, i) => i);
+    this.rank = Array(size).fill(0);
+  }
+  find(x) {
+    if (this.parent[x] !== x) {
+      this.parent[x] = this.find(this.parent[x]);
+    }
+    return this.parent[x];
+  }
+  union(x, y) {
+    let rx = this.find(x);
+    let ry = this.find(y);
+    if (rx === ry) return false;
+    if (this.rank[rx] < this.rank[ry]) {
+      this.parent[rx] = ry;
+    } else if (this.rank[rx] > this.rank[ry]) {
+      this.parent[ry] = rx;
+    } else {
+      this.parent[ry] = rx;
+      this.rank[rx]++;
+    }
+    return true;
+  }
+}
+
 /* ══════════════════════════════════════════
    CANVAS SETUP
 ══════════════════════════════════════════ */
@@ -535,7 +656,7 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
 
   // Background subtle dots
-  ctx.fillStyle = 'rgba(0,229,255,0.04)';
+  ctx.fillStyle = 'rgba(255,255,255,0.015)';
   for (let x = 20; x < W; x += 60)
     for (let y = 20; y < H; y += 60)
       ctx.fillRect(x, y, 1, 1);
@@ -551,53 +672,103 @@ function draw() {
     const isFailed = isFailedEdge(e);
     const isReroute = rerouteEdges.some(r => sameEdge(r, e)) || (rerouteEdge && sameEdge(rerouteEdge, e));
 
+    let strokeColor = 'rgba(21, 32, 51, 0.7)'; // Professional dark blue link
+    let lineWidth = 1.5;
+    let lineDash = [];
+    let isCurrentEval = isAnimating && animCurrentEval && sameEdge(animCurrentEval, e);
+
     ctx.beginPath();
     ctx.moveTo(nu.x, nu.y);
     ctx.lineTo(nv.x, nv.y);
 
     if (isFailed) {
-      ctx.strokeStyle = '#ff2d55';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([6, 4]);
+      strokeColor = '#FF1744'; // Red
+      lineWidth = 2.5;
+      lineDash = [6, 4];
     } else if (isReroute) {
-      ctx.strokeStyle = '#ffd60a';
-      ctx.lineWidth = 3;
-      ctx.setLineDash([]);
+      strokeColor = '#00E676'; // Success reroute matches MST green
+      lineWidth = 3;
+      lineDash = [];
+    } else if (isAnimating) {
+      if (isCurrentEval) {
+        strokeColor = '#FF6D00'; // Orange transition evaluation highlights
+        lineWidth = 4.0;
+        if (Math.floor(Date.now() / 200) % 2 === 0) {
+          lineDash = [5, 4];
+        }
+      } else {
+        const isAnimMST = animMstEdges.some(m => sameEdge(m, e));
+        const isAnimSkipped = animSkippedEdges.some(s => sameEdge(s, e));
+
+        if (isAnimMST) {
+          strokeColor = '#00E676'; // Green for active MST connection
+          lineWidth = 2.8;
+        } else if (isAnimSkipped) {
+          strokeColor = 'rgba(255, 23, 68, 0.18)'; // Muted red cycle
+          lineWidth = 1.2;
+          lineDash = [3, 3];
+        } else if (animPrimFrontier.some(f => sameEdge(f, e))) {
+          strokeColor = 'rgba(255, 255, 255, 0.3)'; // Clean white candidate frontier
+          lineWidth = 1.8;
+          lineDash = [4, 4];
+        }
+      }
     } else if (isMST) {
-      ctx.strokeStyle = '#39ff14';
-      ctx.lineWidth = 2.8;
-      ctx.setLineDash([]);
-    } else {
-      ctx.strokeStyle = 'rgba(74,96,128,0.55)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([]);
+      strokeColor = '#00E676'; // Green for stable MST connection
+      lineWidth = 2.8;
+      lineDash = [];
     }
+
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = lineWidth;
+    ctx.setLineDash(lineDash);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Glow for MST
-    if (isMST && !isFailed) {
-      ctx.beginPath();
-      ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
-      ctx.strokeStyle = 'rgba(57,255,20,0.15)';
-      ctx.lineWidth = 10; ctx.stroke();
-    }
-    if (isReroute) {
-      ctx.beginPath();
-      ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
-      ctx.strokeStyle = 'rgba(255,214,10,0.18)';
-      ctx.lineWidth = 12; ctx.stroke();
+    // Glow effects
+    if (isAnimating) {
+      const isAnimMST = animMstEdges.some(m => sameEdge(m, e));
+      if (isAnimMST) {
+        ctx.beginPath();
+        ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+        ctx.strokeStyle = 'rgba(0, 230, 118, 0.12)';
+        ctx.lineWidth = 10; ctx.stroke();
+      }
+      if (isCurrentEval) {
+        ctx.beginPath();
+        ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+        ctx.strokeStyle = 'rgba(255, 109, 0, 0.22)';
+        ctx.lineWidth = 12; ctx.stroke();
+      }
+    } else {
+      if (isMST && !isFailed) {
+        ctx.beginPath();
+        ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+        ctx.strokeStyle = 'rgba(0, 230, 118, 0.12)';
+        ctx.lineWidth = 10; ctx.stroke();
+      }
+      if (isReroute) {
+        ctx.beginPath();
+        ctx.moveTo(nu.x, nu.y); ctx.lineTo(nv.x, nv.y);
+        ctx.strokeStyle = 'rgba(0, 230, 118, 0.15)';
+        ctx.lineWidth = 12; ctx.stroke();
+      }
     }
 
     // Weight label
     if (showLabels) {
       const mx = (nu.x + nv.x) / 2, my = (nu.y + nv.y) / 2;
-      const col = isFailed ? '#ff2d55' : isReroute ? '#ffd60a' : isMST ? '#39ff14' : '#4a6080';
+      let labelColor = strokeColor;
+      if (isAnimating && !isCurrentEval && !animMstEdges.some(m => sameEdge(m, e)) && !animSkippedEdges.some(s => sameEdge(s, e)) && !animPrimFrontier.some(f => sameEdge(f, e))) {
+        labelColor = '#5c6b73'; // Muted grey/blue
+      } else if (!isAnimating && !isMST && !isReroute) {
+        labelColor = '#5c6b73';
+      }
       ctx.font = 'bold 11px Share Tech Mono';
-      ctx.fillStyle = 'rgba(8,12,16,0.85)';
+      ctx.fillStyle = 'rgba(0,0,0,0.85)'; // Black label background
       const tw = ctx.measureText(e.weight + 'ms').width;
       ctx.fillRect(mx - tw/2 - 3, my - 9, tw + 6, 16);
-      ctx.fillStyle = col;
+      ctx.fillStyle = labelColor;
       ctx.textAlign = 'center';
       ctx.fillText(e.weight + 'ms', mx, my + 3);
     }
@@ -609,7 +780,7 @@ function draw() {
     if (n) {
       ctx.beginPath();
       ctx.arc(n.x, n.y, 20, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(0,229,255,0.6)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)';
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 3]);
       ctx.stroke();
@@ -622,22 +793,57 @@ function draw() {
     const isSrc = edgeSrc === n.id;
     const r = 18;
 
+    let ringColor = 'rgba(25, 118, 210, 0.08)'; // Light Sponsor Blue outer ring
+    let nodeStroke = '#1976D2';                 // Sponsor Blue border
+    let nodeFill = '#ffffff';                   // Consistently white filled nodes
+    const isNodeInMST = mstEdges.some(m => m.u === n.id || m.v === n.id);
+    
+    // Check if the node is "removed" (either deleted temporarily, or part of a failed edge endpoint)
+    const isFailedNode = failedEdge && (failedEdge.u === n.id || failedEdge.v === n.id);
+
+    if (isFailedNode) {
+      ringColor = 'rgba(255, 23, 68, 0.25)'; // Highlight removed/failed node in red
+      nodeStroke = '#FF1744'; // Red
+    } else if (isSrc) {
+      ringColor = 'rgba(255,255,255,0.15)';
+      nodeStroke = '#1976D2';
+    } else if (isAnimating) {
+      const isVisited = animPrimVisited.has(n.id);
+      const isKruskalVisited = animDsu && animMstEdges.some(e => e.u === n.id || e.v === n.id);
+      const isStart = n.id === startNodeId;
+      const isCurrent = animCurrentEval && (animCurrentEval.v === n.id || animCurrentEval.u === n.id);
+
+      if (isCurrent) {
+        ringColor = 'rgba(255, 109, 0, 0.25)'; // Highlight transitioning node in Orange
+        nodeStroke = '#FF6D00'; // Orange
+      } else if (isVisited || isKruskalVisited) {
+        ringColor = 'rgba(0, 230, 118, 0.15)'; // Green for active MST nodes
+        nodeStroke = '#00E676'; // Green
+      } else if (isStart) {
+        ringColor = 'rgba(255, 255, 255, 0.2)';
+        nodeStroke = '#1976D2';
+      }
+    } else if (isNodeInMST) {
+      ringColor = 'rgba(0, 230, 118, 0.12)';
+      nodeStroke = '#00E676'; // Green
+    }
+
     // Outer ring
     ctx.beginPath(); ctx.arc(n.x, n.y, r + 4, 0, Math.PI * 2);
-    ctx.fillStyle = isSrc ? 'rgba(0,229,255,0.2)' : 'rgba(0,229,255,0.04)';
+    ctx.fillStyle = ringColor;
     ctx.fill();
 
     // Node circle
     ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#0d1520';
+    ctx.fillStyle = nodeFill;
     ctx.fill();
-    ctx.strokeStyle = isSrc ? '#00e5ff' : '#1a2d44';
-    ctx.lineWidth = isSrc ? 2 : 1.5;
+    ctx.strokeStyle = nodeStroke;
+    ctx.lineWidth = 2.5; // Thicker border for crisp outline visibility!
     ctx.stroke();
 
     // Label
     ctx.font = 'bold 12px Share Tech Mono';
-    ctx.fillStyle = isSrc ? '#00e5ff' : '#c8d8e8';
+    ctx.fillStyle = '#000000'; // Node label (number) color to black
     ctx.textAlign = 'center';
     ctx.fillText(n.label, n.x, n.y + 4);
   });
@@ -681,7 +887,7 @@ function pointToSegDist(px, py, ax, ay, bx, by) {
 cvs.addEventListener('mousedown', evt => {
   const {x, y} = getPos(evt);
   const n = hitNode(x, y);
-  if (mode === 'view' && n) {
+  if ((mode === 'view' || mode === 'animating') && n) {
     dragging = n;
   }
 });
@@ -775,12 +981,36 @@ function addEdge(u, v) {
   notify(`Edge ${u}↔${v} added (${w}ms)`);
 }
 function clearGraph() {
+  pauseAnim();
+  isAnimating = false;
+  animCurrentIdx = -1;
+  animSteps = [];
+  animMstEdges = [];
+  animSkippedEdges = [];
+  animCurrentEval = null;
+  animDsu = null;
+  animPrimVisited.clear();
+  animPrimFrontier = [];
+  document.getElementById('anim-ctrl-bar').style.display = 'none';
+
   nodes=[]; edges=[]; mstEdges=[]; failedEdge=null; rerouteEdge=null; rerouteEdges=[];
   nodeId=0; edgeId=0; edgeSrc=null;
   updateUI(); draw();
   document.getElementById('fail-info').style.display='none';
 }
 function clearMST() {
+  pauseAnim();
+  isAnimating = false;
+  animCurrentIdx = -1;
+  animSteps = [];
+  animMstEdges = [];
+  animSkippedEdges = [];
+  animCurrentEval = null;
+  animDsu = null;
+  animPrimVisited.clear();
+  animPrimFrontier = [];
+  document.getElementById('anim-ctrl-bar').style.display = 'none';
+
   mstEdges=[]; rerouteEdge=null; rerouteEdges=[];
   draw();
   document.getElementById('algo-summary').style.display='none';
@@ -886,45 +1116,234 @@ async function runAlgo(algo) {
 }
 
 function applyResult(data) {
-  // Extract MST edges from accepted steps
-  mstEdges = data.steps
-    .filter(s => s.accepted)
-    .filter(s => s.u !== s.v)
-    .map(s => ({u: s.u, v: s.v, weight: s.weight}));
-  draw();
+  lastAlgoResult = data;
+  renderComplexity(data);
 
-  // Summary card
+  // Stop any previous animations
+  pauseAnim();
+
+  // Reset animation states
+  isAnimating = true;
+  animCurrentIdx = -1;
+  animSteps = data.steps;
+  animMstEdges = [];
+  animSkippedEdges = [];
+  animCurrentEval = null;
+
+  if (data.algorithm === 'kruskal') {
+    const maxId = nodes.reduce((max, n) => Math.max(max, n.id), 0);
+    animDsu = new DSU(maxId);
+  } else {
+    animDsu = null;
+    animPrimVisited = new Set();
+    startNodeId = data.steps[0] ? data.steps[0].u : 0;
+    animPrimVisited.add(startNodeId);
+    animPrimFrontier = [];
+  }
+
+  // Display control bar
+  document.getElementById('anim-ctrl-bar').style.display = 'flex';
+  
+  // Set mode
+  setMode('animating');
+
+  // Reset steps list
+  const list = document.getElementById('steps-list');
+  list.innerHTML = '<div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">Starting simulation…</div>';
+
+  // Initialize summary stats to zero or loading
   document.getElementById('algo-summary').style.display = 'block';
   document.getElementById('algo-name').textContent =
-    data.algorithm === 'kruskal' ? '🔗 Kruskal\'s MST' : '🌿 Prim\'s MST';
-  document.getElementById('mst-weight').textContent = data.mst_weight + ' ms';
-  document.getElementById('mst-edges').textContent = data.mst_edges;
-  document.getElementById('mst-comps').textContent = data.comparisons;
-  document.getElementById('mst-unions').textContent = data.unions;
+    data.algorithm === 'kruskal' ? 'Kruskal\'s MST (Ready)' : 'Prim\'s MST (Ready)';
+  document.getElementById('mst-weight').textContent = '0 ms';
+  document.getElementById('mst-edges').textContent = '0';
+  document.getElementById('mst-comps').textContent = '0';
+  document.getElementById('mst-unions').textContent = '0';
+  document.getElementById('mst-edge-tags').innerHTML = '';
 
-  const tags = mstEdges.map(e =>
+  updateProgressBar();
+  draw();
+
+  // Auto-play
+  const btn = document.getElementById('btn-anim-play');
+  btn.innerHTML = `<span id="play-icon-container" style="display:inline-flex;align-items:center;"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="16" rx="0.5"></rect><rect x="16" y="4" width="4" height="16" rx="0.5"></rect></svg></span> <span id="play-text-container">Pause</span>`;
+  btn.className = 'btn sm warn';
+  animInterval = setInterval(executeNextStep, animSpeed);
+
+  notify(`${data.algorithm === 'kruskal' ? "Kruskal's" : "Prim's"} animation started`, 'success');
+}
+
+// Animation controller logic
+function executeNextStep() {
+  if (!isAnimating || animCurrentIdx >= animSteps.length - 1) {
+    pauseAnim();
+    notify('Simulation complete!', 'success');
+    mstEdges = lastAlgoResult.steps
+      .filter(s => s.accepted && s.u !== s.v)
+      .map(s => ({u: s.u, v: s.v, weight: s.weight}));
+    isAnimating = false;
+    document.getElementById('btn-anim-play').textContent = '▶ Play';
+    document.getElementById('btn-anim-play').className = 'btn sm success';
+    setMode('view');
+    draw();
+    return;
+  }
+
+  animCurrentIdx++;
+  const step = animSteps[animCurrentIdx];
+  animCurrentEval = step;
+
+  // Process visually based on algorithm
+  if (lastAlgoResult.algorithm === 'kruskal') {
+    if (step.accepted) {
+      animDsu.union(step.u, step.v);
+      animMstEdges.push({u: step.u, v: step.v, weight: step.weight});
+    } else {
+      animSkippedEdges.push({u: step.u, v: step.v, weight: step.weight});
+    }
+  } else {
+    // Prim's
+    if (step.u === step.v) {
+      animPrimVisited.add(step.u);
+    } else {
+      animPrimVisited.add(step.v);
+      animPrimVisited.add(step.u);
+      if (step.accepted) {
+        animMstEdges.push({u: step.u, v: step.v, weight: step.weight});
+      }
+    }
+    // Update frontier
+    animPrimFrontier = edges.filter(e => {
+      if (!e.active) return false;
+      const uVis = animPrimVisited.has(e.u);
+      const vVis = animPrimVisited.has(e.v);
+      return (uVis && !vVis) || (!uVis && vVis);
+    });
+  }
+
+  updateStatsForStep(step);
+  appendStepToUIList(step, animCurrentIdx + 1);
+  updateProgressBar();
+  draw();
+}
+
+function toggleAnimPlay() {
+  const btn = document.getElementById('btn-anim-play');
+  if (animInterval) {
+    pauseAnim();
+    btn.innerHTML = `<span id="play-icon-container" style="display:inline-flex;align-items:center;"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span> <span id="play-text-container">Play</span>`;
+    btn.className = 'btn sm success';
+  } else {
+    btn.innerHTML = `<span id="play-icon-container" style="display:inline-flex;align-items:center;"><svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="4" height="16" rx="0.5"></rect><rect x="16" y="4" width="4" height="16" rx="0.5"></rect></svg></span> <span id="play-text-container">Pause</span>`;
+    btn.className = 'btn sm warn';
+    animInterval = setInterval(executeNextStep, animSpeed);
+  }
+}
+
+function pauseAnim() {
+  if (animInterval) {
+    clearInterval(animInterval);
+    animInterval = null;
+  }
+}
+
+function stepAnim() {
+  pauseAnim();
+  document.getElementById('btn-anim-play').textContent = '▶ Play';
+  document.getElementById('btn-anim-play').className = 'btn sm success';
+  executeNextStep();
+}
+
+function stopAnim() {
+  pauseAnim();
+  isAnimating = false;
+  animCurrentIdx = -1;
+  animSteps = [];
+  animMstEdges = [];
+  animSkippedEdges = [];
+  animCurrentEval = null;
+  animDsu = null;
+  animPrimVisited.clear();
+  animPrimFrontier = [];
+
+  document.getElementById('anim-ctrl-bar').style.display = 'none';
+  document.getElementById('algo-summary').style.display = 'none';
+  document.getElementById('steps-list').innerHTML =
+    '<div style="color:var(--dim);font-size:.75rem;font-family:var(--mono);padding:10px">Run an algorithm to see steps…</div>';
+
+  setMode('view');
+  clearMST();
+  draw();
+  notify('Simulation stopped');
+}
+
+function updateAnimSpeed(val) {
+  animSpeed = parseInt(val);
+  document.getElementById('anim-speed-val').textContent = (animSpeed / 1000).toFixed(1) + 's';
+  if (animInterval) {
+    pauseAnim();
+    animInterval = setInterval(executeNextStep, animSpeed);
+  }
+}
+
+function updateProgressBar() {
+  if (!animSteps.length) return;
+  const percent = ((animCurrentIdx + 1) / animSteps.length) * 100;
+  document.getElementById('anim-progress-bar').style.width = percent + '%';
+  document.getElementById('anim-progress-text').textContent = `${animCurrentIdx + 1} / ${animSteps.length}`;
+}
+
+function updateStatsForStep(step) {
+  document.getElementById('algo-summary').style.display = 'block';
+  document.getElementById('algo-name').textContent =
+    lastAlgoResult.algorithm === 'kruskal' ? 'Kruskal\'s MST (Animating)' : 'Prim\'s MST (Animating)';
+
+  let weightSum = 0;
+  let edgeCount = 0;
+  let compCount = 0;
+  let unionCount = 0;
+
+  for (let i = 0; i <= animCurrentIdx; i++) {
+    const s = animSteps[i];
+    compCount++;
+    if (s.accepted) {
+      if (s.u !== s.v) {
+        weightSum += s.weight;
+        edgeCount++;
+      }
+      unionCount++;
+    }
+  }
+
+  document.getElementById('mst-weight').textContent = weightSum + ' ms';
+  document.getElementById('mst-edges').textContent = edgeCount;
+  document.getElementById('mst-comps').textContent = compCount;
+  document.getElementById('mst-unions').textContent = unionCount;
+
+  const tags = animMstEdges.map(e =>
     `<span class="edge-tag">${e.u}↔${e.v} <span style="opacity:.6">${e.weight}ms</span></span>`
   ).join('');
   document.getElementById('mst-edge-tags').innerHTML = tags;
+}
 
-  // Steps
+function appendStepToUIList(s, stepNum) {
   const list = document.getElementById('steps-list');
-  list.innerHTML = '';
-  data.steps.forEach((s, i) => {
-    const div = document.createElement('div');
-    const cls = s.u===s.v ? 'start' : s.accepted ? 'accepted' : 'skipped';
-    div.className = `step-item ${cls}`;
-    div.style.animationDelay = (i * 0.04) + 's';
-    div.innerHTML = `<span class="step-num">#${Math.abs(s.step)}</span>
-      ${s.accepted ? '✔' : '✘'} <b>${s.u}↔${s.v}</b>
-      ${s.u!==s.v ? `<span style="color:var(--accent);margin-left:4px">${s.weight}ms</span>` : ''}
-      <div class="step-note">${s.note}</div>`;
-    list.appendChild(div);
-  });
-
-  // Complexity tab
-  renderComplexity(data);
-  notify(`${data.algorithm === 'kruskal' ? "Kruskal's" : "Prim's"} MST complete — ${data.mst_weight}ms total`);
+  if (stepNum === 1) {
+    list.innerHTML = '';
+  }
+  const div = document.createElement('div');
+  const cls = s.u===s.v ? 'start' : s.accepted ? 'accepted' : 'skipped';
+  div.className = `step-item ${cls}`;
+  
+  const statusLabel = s.u===s.v ? 'START' : s.accepted ? 'CONNECTED' : 'SKIPPED';
+  const statusClass = s.u===s.v ? 'status-start' : s.accepted ? 'status-ok' : 'status-skip';
+  
+  div.innerHTML = `<span class="step-num">#${stepNum}</span>
+    <span class="step-status ${statusClass}">${statusLabel}</span> <b>${s.u}↔${s.v}</b>
+    ${s.u!==s.v ? `<span style="color:var(--green);margin-left:4px">${s.weight}ms</span>` : ''}
+    <div class="step-note">${s.note}</div>`;
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
 }
 
 function renderComplexity(data) {
@@ -993,7 +1412,6 @@ async function runReroute() {
       }
     }
     draw();
-    showTab('reroute');
   } catch(err) {
     notify('Reroute error: ' + err.message, 'danger');
   }
@@ -1001,6 +1419,10 @@ async function runReroute() {
 
 function showRerouteResult(data) {
   const panel = document.getElementById('reroute-result');
+  if (!panel) {
+    notify(data.found ? 'Reroute path found!' : 'No alternate path available', data.found ? 'success' : 'danger');
+    return;
+  }
   const pathText = Array.isArray(data.path) && data.path.length ? data.path.join(' -> ') : 'No route';
   const cxGrid = `
     <div class="cx-box">
@@ -1054,11 +1476,12 @@ function showRerouteResult(data) {
    TABS
 ══════════════════════════════════════════ */
 function showTab(name) {
-  ['steps','complexity','reroute'].forEach(t => {
-    document.getElementById('tab-' + t).style.display = t === name ? 'block' : 'none';
+  ['steps','complexity'].forEach(t => {
+    const tabEl = document.getElementById('tab-' + t);
+    if (tabEl) tabEl.style.display = t === name ? 'block' : 'none';
   });
   document.querySelectorAll('.tab').forEach((el, i) => {
-    el.classList.toggle('active', ['steps','complexity','reroute'][i] === name);
+    el.classList.toggle('active', ['steps','complexity'][i] === name);
   });
 }
 
