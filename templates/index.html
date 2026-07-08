@@ -672,8 +672,8 @@ function draw() {
     const isFailed = isFailedEdge(e);
     const isReroute = rerouteEdges.some(r => sameEdge(r, e)) || (rerouteEdge && sameEdge(rerouteEdge, e));
 
-    let strokeColor = 'rgba(21, 32, 51, 0.7)'; // Professional dark blue link
-    let lineWidth = 1.5;
+    let strokeColor = 'rgba(255, 255, 255, 0.75)'; // Thick white lines
+    let lineWidth = 3.0;
     let lineDash = [];
     let isCurrentEval = isAnimating && animCurrentEval && sameEdge(animCurrentEval, e);
 
